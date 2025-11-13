@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quiz Form Builder</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: "Poppins", sans-serif;
+    }
+
+    body {
+      background: #f4f6ff;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+      padding: 40px 10px;
+    }
+
+    .container {
+      background: #fff;
+      border-radius: 12px;
+      width: 100%;
+      max-width: 700px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+      padding: 25px 30px;
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 25px;
+      color: #333;
+    }
+
+    .question-block {
+      background: #f8f9ff;
+      border: 1px solid #d3d7ff;
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 15px;
+      position: relative;
+      transition: 0.3s;
+    }
+
+    .question-block:hover {
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+    }
+
+    label {
+      font-weight: 500;
+      color: #333;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 10px;
+      margin: 8px 0 15px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 15px;
+    }
+
+    .options input {
+      margin-bottom: 8px;
+    }
+
+    .action-buttons {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn {
+      cursor: pointer;
+      padding: 8px 14px;
+      border-radius: 6px;
+      border: none;
+      font-size: 14px;
+      transition: all 0.3s ease;
+    }
+
+    .btn-add {
+      background: #4caf50;
+      color: white;
+    }
+
+    .btn-add:hover {
+      background: #43a047;
+    }
+
+    .btn-delete {
+      background: #f44336;
+      color: white;
+    }
+
+    .btn-delete:hover {
+      background: #d32f2f;
+    }
+
+    .btn-copy {
+      background: #2196f3;
+      color: white;
+    }
+
+    .btn-copy:hover {
+      background: #1976d2;
+    }
+
+    .btn-submit {
+      width: 100%;
+      margin-top: 20px;
+      background: #6a5acd;
+      color: white;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .btn-submit:hover {
+      background: #5b4bc4;
+    }
+
+    .output {
+      background: #e8f0fe;
+      border-radius: 8px;
+      margin-top: 20px;
+      padding: 15px;
+      white-space: pre-wrap;
+      font-family: monospace;
+      color: #333;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Quiz Form Builder 🧠</h1>
+
+    <form id="quizForm">
+      <div class="question-block" id="question-template">
+        <div class="action-buttons">
+          <button type="button" class="btn btn-copy">Copy</button>
+          <button type="button" class="btn btn-delete">Delete</button>
+        </div>
+        <label>Question:</label>
+        <input type="text" name="question" placeholder="Enter your question" required />
+
+        <div class="options">
+          <label>Options:</label>
+          <input type="text" name="option1" placeholder="Option A" required />
+          <input type="text" name="option2" placeholder="Option B" required />
+          <input type="text" name="option3" placeholder="Option C" required />
+          <input type="text" name="option4" placeholder="Option D" required />
+        </div>
+
+        <label>Correct Answer (A/B/C/D):</label>
+        <input type="text" name="correct" maxlength="1" placeholder="A" required />
+      </div>
+
+      <button type="button" class="btn btn-add">+ Add Question</button>
+      <button type="submit" class="btn-submit">Submit Quiz</button>
+    </form>
+
+    <div class="output" id="output"></div>
+  </div>
+
+  <script>
+    const form = document.getElementById("quizForm");
+    const output = document.getElementById("output");
+
+    // Function to add a new question block
+    function addQuestionBlock() {
+      const template = document.getElementById("question-template");
+      const clone = template.cloneNode(true);
+      clone.id = "";
+      attachButtonHandlers(clone);
+      form.insertBefore(clone, form.querySelector(".btn-add"));
+    }
+
+    // Attach handlers to copy & delete buttons
+    function attachButtonHandlers(block) {
+      const copyBtn = block.querySelector(".btn-copy");
+      const deleteBtn = block.querySelector(".btn-delete");
+
+      copyBtn.addEventListener("click", () => {
+        const newBlock = block.cloneNode(true);
+        attachButtonHandlers(newBlock);
+        form.insertBefore(newBlock, form.querySelector(".btn-add"));
+      });
+
+      deleteBtn.addEventListener("click", () => {
+        if (document.querySelectorAll(".question-block").length > 1) {
+          block.remove();
+        } else {
+          alert("You must have at least one question.");
+        }
+      });
+    }
+
+    // Initial setup for first block
+    attachButtonHandlers(document.getElementById("question-template"));
+
+    // Add question button
+    document.querySelector(".btn-add").addEventListener("click", addQuestionBlock);
+
+    // Submit form handler
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const questions = [];
+
+      document.querySelectorAll(".question-block").forEach((block) => {
+        const q = block.querySelector('input[name="question"]').value;
+        const opts = [
+          block.querySelector('input[name="option1"]').value,
+          block.querySelector('input[name="option2"]').value,
+          block.querySelector('input[name="option3"]').value,
+          block.querySelector('input[name="option4"]').value
+        ];
+        const correct = block.querySelector('input[name="correct"]').value.toUpperCase();
+        questions.push({ question: q, options: opts, correct });
+      });
+
+      output.textContent = JSON.stringify(questions, null, 2);
+    });
+  </script>
+</body>
+</html>
